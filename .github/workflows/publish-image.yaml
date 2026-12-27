@@ -4,22 +4,34 @@ on:
   push:
     branches:
       - master
+    paths:
+      - 'CloudflarePublicIpUpdaterJob/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'nuget.config'
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: publish-docker-image
-  cancel-in-progress: false
-
 jobs:
   publish:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    concurrency:
+      group: publish-docker-image
+      cancel-in-progress: false
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run unit tests
+        run: dotnet test CloudflarePublicIpUpdaterJob.Tests/CloudflarePublicIpUpdaterJob.Tests.csproj --configuration Release
 
       - name: Log in to registry
         uses: docker/login-action@v3

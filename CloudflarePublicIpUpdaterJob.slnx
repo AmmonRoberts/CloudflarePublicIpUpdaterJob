@@ -7,5 +7,6 @@
     <File Path="nuget.config" />
     <File Path="README.md" />
   </Folder>
+  <Project Path="CloudflarePublicIpUpdaterJob.Tests/CloudflarePublicIpUpdaterJob.Tests.csproj" />
   <Project Path="CloudflarePublicIpUpdaterJob/CloudflarePublicIpUpdaterJob.csproj" />
 </Solution>

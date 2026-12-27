@@ -1,6 +1,6 @@
 # Cloudflare Public IP Updater Job
 
-This project is a .NET 8 console application that runs as a background service to automatically update Cloudflare DNS 'A' records with the current public IP address of the machine it's running on. This is useful for home servers or other devices on a dynamic IP address that need to be accessible via a stable domain name.
+This project is a .NET 10 console application that runs as a background service to automatically update Cloudflare DNS 'A' records with the current public IP address of the machine it's running on. This is useful for home servers or other devices on a dynamic IP address that need to be accessible via a stable domain name.
 
 In this project, we use [Cloudflare's REST API](https://developers.cloudflare.com/pages/configuration/api/) to check and update DNS records, and we fetch the current public IP address using the best tool out there for getting your Public IP address: [wtfismyip.com](https://wtfismyip.com/). Why do we use such a childish and foul-mouthed service? Because it's hilarious.
 
@@ -18,7 +18,7 @@ These instructions will get you a copy of the project up and running on your loc
 
 ### Prerequisites
 
-*   [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+*   [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 
 ### Configuration
 
@@ -69,6 +69,14 @@ cd CloudflarePublicIpUpdaterJob
 dotnet run
 ```
 
+### Tests
+
+Run the unit tests from the repository root:
+
+```sh
+dotnet test CloudflarePublicIpUpdaterJob.Tests/CloudflarePublicIpUpdaterJob.Tests.csproj
+```
+
 ### Docker Deployment
 
 To run the application in a Docker container:
@@ -87,9 +95,13 @@ To run the application in a Docker container:
 
 ### Automatic image publishing
 
-GitHub Actions builds and pushes `registry.ammonroberts.com/cloudflarepublicipupdaterjob`
-on pushes to `master` and when manually run for `master` from the Actions tab.
-Each build has the tags `latest` and `sha-<full-commit-sha>`.
+GitHub Actions runs the unit tests on pushes to any branch. A separate workflow
+runs the tests before building and pushing
+`registry.ammonroberts.com/cloudflarepublicipupdaterjob` when application or
+image-build inputs change on `master`. Test-only and documentation-only pushes
+do not publish an image. Manual runs for `master` also publish after tests pass.
+A qualifying push to `master` runs tests in both workflows. Each build has the
+tags `latest` and `sha-<full-commit-sha>`.
 
 The registry uses Keycloak's `docker-v2` token endpoint. The workflow logs in
 with a Keycloak user account; it does not exchange a GitHub OIDC token or use a
@@ -142,7 +154,7 @@ The service automatically:
 
 ## Built With
 
-*   [.NET 8](https://dotnet.microsoft.com/) - The framework used
+*   [.NET 10](https://dotnet.microsoft.com/) - The framework used
 *   [Microsoft.Extensions.Hosting](https://www.nuget.org/packages/Microsoft.Extensions.Hosting/) - For running the application as a background service
 *   [Refit.HttpClientFactory](https://www.nuget.org/packages/Refit.HttpClientFactory/) - Type-safe REST library for .NET, used for interacting with Cloudflare and public IP APIs
 
@@ -159,6 +171,7 @@ CloudflarePublicIpUpdaterJob/
 │   ├── appsettings.example.json          # Configuration template
 │   ├── appsettings.json                  # Application configuration (gitignored)
 │   └── CloudflarePublicIpUpdaterJob.csproj
+├── CloudflarePublicIpUpdaterJob.Tests/    # Unit tests
 ├── Dockerfile                            # Docker containerization
 ├── .gitignore                           # Git ignore patterns
 └── README.md

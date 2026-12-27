@@ -4,11 +4,11 @@ WORKDIR /app
 
 COPY . ./
 
-RUN dotnet restore
-RUN dotnet build --no-restore -c Release
+RUN dotnet restore CloudflarePublicIpUpdaterJob/CloudflarePublicIpUpdaterJob.csproj
+RUN dotnet build CloudflarePublicIpUpdaterJob/CloudflarePublicIpUpdaterJob.csproj --no-restore -c Release
 
 # Publish the application.
-RUN dotnet publish --no-restore -c Release -o /out
+RUN dotnet publish CloudflarePublicIpUpdaterJob/CloudflarePublicIpUpdaterJob.csproj --no-restore -c Release -o /out
 
 # Use the official .NET runtime image.
 FROM mcr.microsoft.com/dotnet/runtime:10.0 AS runtime
