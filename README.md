@@ -85,6 +85,42 @@ To run the application in a Docker container:
      cloudflare-ip-updater
    ```
 
+### Automatic image publishing
+
+GitHub Actions builds and pushes `registry.ammonroberts.com/cloudflarepublicipupdaterjob`
+on pushes to `master` and when manually run for `master` from the Actions tab.
+Each build has the tags `latest` and `sha-<full-commit-sha>`.
+
+The registry uses Keycloak's `docker-v2` token endpoint. The workflow logs in
+with a Keycloak user account; it does not exchange a GitHub OIDC token or use a
+Keycloak OIDC client secret. Before configuring GitHub, verify that
+`docker login registry.ammonroberts.com` succeeds with the intended account.
+Use a dedicated account for automation if possible.
+
+Add these repository secrets under **Settings > Secrets and variables >
+Actions**:
+
+- `REGISTRY_USERNAME`: the Keycloak username accepted by Docker login.
+- `REGISTRY_PASSWORD`: the corresponding Keycloak password accepted by Docker login.
+
+The GitHub-hosted runner must be able to reach both the registry and the
+Keycloak token endpoint and authenticate using those credentials. A Docker
+login on your own machine is not shared with GitHub Actions. If the registry
+requires additional network access or authentication, configure that separately
+for the runner.
+
+If registry logs report `token signed by untrusted key`, check that the
+registry's configured root certificate bundle contains the active Keycloak
+realm signing certificate and that the bundle is mounted at the configured
+path. Restart the registry after updating the bundle, then retry Docker login.
+
+To pull the published image locally, first sign in with
+`docker login registry.ammonroberts.com`, then run:
+
+```sh
+docker pull registry.ammonroberts.com/cloudflarepublicipupdaterjob:latest
+```
+
 ### Application Behavior
 
 The application will:
